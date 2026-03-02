@@ -1,5 +1,6 @@
 import pytest
 
+from srs.file_handler.file_json import JSONFileHandler
 from srs.models.aeroplane import Aeroplanes
 
 
@@ -140,3 +141,29 @@ def null_plane():
         spi=False,
         position_source=0
     )
+
+@pytest.fixture
+def handler(tmp_path):
+    """Фикстура обработчика с временным файлом"""
+    filename = tmp_path / "test_aeroplanes.json"
+    return JSONFileHandler(str(filename))
+
+
+@pytest.fixture
+def sample_plane():
+    """Фикстура тестового самолета"""
+
+    class MockPlane:
+        def __init__(self):
+            self.icao24 = "4b1812"
+            self.callsign = "SWR438A"
+            self.country = "Switzerland"
+
+        def to_json(self):
+            return {
+                "icao24": self.icao24,
+                "callsign": self.callsign,
+                "country": self.country
+            }
+
+    return MockPlane()
