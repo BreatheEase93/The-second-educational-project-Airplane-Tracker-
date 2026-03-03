@@ -1,4 +1,3 @@
-
 def test_add_plane(handler, sample_plane):
     """Тест добавления самолета"""
     result = handler.add([sample_plane])

@@ -1,11 +1,44 @@
 class Aeroplanes:
-    __slots__ = ('icao24', 'callsign', 'country_of_registration', 'time_position', 'last_contact',
-                 'longitude', 'latitude', 'baro_altitude', 'on_ground', 'velocity', 'true_track',
-                 'vertical_rate', 'sensors', 'geo_altitude', 'squawk', 'spi', 'position_source')
+    __slots__ = (
+        'icao24',
+        'callsign',
+        'country_of_registration',
+        'time_position',
+        'last_contact',
+        'longitude',
+        'latitude',
+        'baro_altitude',
+        'on_ground',
+        'velocity',
+        'true_track',
+        'vertical_rate',
+        'sensors',
+        'geo_altitude',
+        'squawk',
+        'spi',
+        'position_source',
+    )
 
-    def __init__(self, icao24, callsign, country_of_registration, time_position, last_contact,
-                 longitude, latitude, baro_altitude, on_ground, velocity, true_track,
-                 vertical_rate, sensors, geo_altitude, squawk, spi, position_source):
+    def __init__(
+        self,
+        icao24,
+        callsign,
+        country_of_registration,
+        time_position,
+        last_contact,
+        longitude,
+        latitude,
+        baro_altitude,
+        on_ground,
+        velocity,
+        true_track,
+        vertical_rate,
+        sensors,
+        geo_altitude,
+        squawk,
+        spi,
+        position_source,
+    ):
         self.icao24 = self._validate_icao24(icao24)
         self.callsign = callsign
         self.country_of_registration = country_of_registration
@@ -24,12 +57,12 @@ class Aeroplanes:
         self.spi = spi
         self.position_source = position_source
 
-    def _validate_icao24(self, icao24):
+    def _validate_icao24(self, icao24: str) -> str:
         if not icao24 or not isinstance(icao24, str):
             raise ValueError("Некорректный ICAO24")
         return icao24.strip()
 
-    def _validate_float(self, value):
+    def _validate_float(self, value: float) -> float:
         return float(value) if value is not None else 0
 
     def compare(self, other):

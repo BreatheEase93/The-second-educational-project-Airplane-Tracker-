@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Optional, Dict, Any, List
+from typing import Any, Dict, List, Optional
 
 
 class AbstractAPIAdapter(ABC):
@@ -16,6 +16,6 @@ class AbstractAPIAdapter(ABC):
         pass
 
     @abstractmethod
-    def fetch_data(self, url: str, params: Dict[str, Any], headers: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    def _fetch_data(self, url: str, params: Dict[str, Any], headers: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         """Базовый метод для получения данных от API"""
         pass

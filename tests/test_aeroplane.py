@@ -22,7 +22,7 @@ def test_valid_plane_creation(sample_plane_data):
         geo_altitude=sample_plane_data["geo_altitude"],
         squawk=sample_plane_data["squawk"],
         spi=sample_plane_data["spi"],
-        position_source=sample_plane_data["position_source"]
+        position_source=sample_plane_data["position_source"],
     )
 
     assert plane.icao24 == "4b1812"
@@ -51,7 +51,7 @@ def test_icao24_empty_string(sample_plane_data):
             geo_altitude=sample_plane_data["geo_altitude"],
             squawk=sample_plane_data["squawk"],
             spi=sample_plane_data["spi"],
-            position_source=sample_plane_data["position_source"]
+            position_source=sample_plane_data["position_source"],
         )
 
 

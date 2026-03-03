@@ -1,6 +1,6 @@
 import json
 import os
-from typing import List, Optional, Dict, Any
+from typing import Any, Dict, List, Optional
 
 from srs.file_handler.interface import FileInterface
 

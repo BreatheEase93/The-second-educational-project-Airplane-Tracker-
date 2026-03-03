@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Dict, Optional, List, Any
+from typing import Any, Dict, List, Optional
 
 
 class FileInterface(ABC):
@@ -18,5 +18,3 @@ class FileInterface(ABC):
     def delete(self, criteria: Optional[Dict[str, Any]] = None) -> int:
         """Удаление информации о самолетах из файла."""
         pass
-
-

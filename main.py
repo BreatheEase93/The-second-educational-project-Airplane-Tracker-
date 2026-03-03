@@ -12,6 +12,7 @@ def print_header(title):
 
 
 def main():
+
     print_header("ДОБРО ПОЖАЛОВАТЬ В ПРОГРАММУ МОНИТОРИНГА САМОЛЕТОВ")
 
     country = input("\nВведите название страны для поиска самолетов: ").strip()

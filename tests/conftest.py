@@ -24,8 +24,9 @@ def sample_plane_data():
         "geo_altitude": 4282.44,
         "squawk": "2061",
         "spi": False,
-        "position_source": 0
+        "position_source": 0,
     }
+
 
 @pytest.fixture
 def fast_plane():
@@ -47,8 +48,9 @@ def fast_plane():
         geo_altitude=0,
         squawk=None,
         spi=False,
-        position_source=0
+        position_source=0,
     )
+
 
 @pytest.fixture
 def slow_plane():
@@ -70,8 +72,9 @@ def slow_plane():
         geo_altitude=0,
         squawk=None,
         spi=False,
-        position_source=0
+        position_source=0,
     )
+
 
 @pytest.fixture
 def high_plane():
@@ -93,8 +96,9 @@ def high_plane():
         geo_altitude=0,
         squawk=None,
         spi=False,
-        position_source=0
+        position_source=0,
     )
+
 
 @pytest.fixture
 def low_plane():
@@ -116,8 +120,9 @@ def low_plane():
         geo_altitude=0,
         squawk=None,
         spi=False,
-        position_source=0
+        position_source=0,
     )
+
 
 @pytest.fixture
 def null_plane():
@@ -139,8 +144,9 @@ def null_plane():
         geo_altitude=None,
         squawk=None,
         spi=False,
-        position_source=0
+        position_source=0,
     )
+
 
 @pytest.fixture
 def handler(tmp_path):
@@ -160,10 +166,6 @@ def sample_plane():
             self.country = "Switzerland"
 
         def to_json(self):
-            return {
-                "icao24": self.icao24,
-                "callsign": self.callsign,
-                "country": self.country
-            }
+            return {"icao24": self.icao24, "callsign": self.callsign, "country": self.country}
 
     return MockPlane()
