@@ -113,37 +113,35 @@ class Aeroplanes:
     def __lt__(self, other: 'Aeroplanes') -> bool:
         """
         Магический метод для оператора '<' (меньше)
-        Сравнивает самолеты по скорости
+        Сравнивает самолеты по высоте полета
         """
         if not isinstance(other, Aeroplanes):
             return NotImplemented
-        return self.velocity < other.velocity
+        return self.baro_altitude < other.baro_altitude
 
     def __gt__(self, other: 'Aeroplanes') -> bool:
         """
         Магический метод для оператора '>' (больше)
-        Сравнивает самолеты по скорости
+        Сравнивает самолеты по высоте полета
         """
         if not isinstance(other, Aeroplanes):
             return NotImplemented
-        return self.velocity > other.velocity
+        return self.baro_altitude > other.baro_altitude
 
     def compare(self, other: 'Aeroplanes') -> str:
         """Сравнение двух самолетов по скорости и высоте с использованием магических методов"""
         name1: str = self.callsign or self.icao24
         name2: str = other.callsign or other.icao24
 
-        # Сравнение скоростей с использованием магических методов
-        if self > other:
+        if self.velocity > other.velocity:
             speed_diff: float = self.velocity - other.velocity
             speed_result: str = f"{name1} быстрее чем {name2} на {speed_diff:.1f} м/с"
-        elif self < other:
+        elif self.velocity < other.velocity:
             speed_diff = other.velocity - self.velocity
             speed_result = f"{name2} быстрее чем {name1} на {speed_diff:.1f} м/с"
         else:
             speed_result = f"Скорости равны: {self.velocity:.1f} м/с"
 
-        # Сравнение высот
         alt_diff: float = self.baro_altitude - other.baro_altitude
         if alt_diff > 0:
             alt_result: str = f"у {name1} высота больше на {alt_diff:.1f} м"
