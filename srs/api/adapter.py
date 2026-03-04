@@ -9,16 +9,23 @@ class APIAdapter(AbstractAPIAdapter):
     """Класс для работы с API nominatim.openstreetmap.org и opensky-network.org"""
 
     def __init__(self) -> None:
-        self.openstreetmap_url = 'https://nominatim.openstreetmap.org/search'
-        self.opensky_url = 'https://opensky-network.org/api/states/all'
-        self.headers_nominatim = {
+        self.__openstreetmap_url = 'https://nominatim.openstreetmap.org/search'
+        self.__opensky_url = 'https://opensky-network.org/api/states/all'
+        self.__headers_nominatim = {
             'User-Agent': 'test-app',
         }
-        self.aeroplanes = None
+        self.__aeroplanes = None
 
-    def _fetch_data(self, url: str, params: Dict[str, Any], headers: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    def _fetch_data(
+        self, url: str, params: Dict[str, Any], headers: Optional[Dict[str, str]] = None
+    ) -> Dict[str, Any]:
         """Базовый метод для получения данных от API"""
         response = get(url=url, params=params, headers=headers)
+
+        # Простейшая проверка статус-кода ответа
+        if response.status_code != 200:
+            raise Exception(f"API вернул ошибку: HTTP {response.status_code}")
+
         response.raise_for_status()
         return response.json()
 
@@ -30,7 +37,9 @@ class APIAdapter(AbstractAPIAdapter):
             'limit': 1,
         }
 
-        data = self._fetch_data(url=self.openstreetmap_url, params=params_nominatim, headers=self.headers_nominatim)
+        data = self._fetch_data(
+            url=self.__openstreetmap_url, params=params_nominatim, headers=self.__headers_nominatim
+        )
 
         if not data:
             raise ValueError(f"Страна '{country}' не найдена")
@@ -49,14 +58,10 @@ class APIAdapter(AbstractAPIAdapter):
                 'lomax': geo_coordinates[3],
             }
 
-            self.aeroplanes = self._fetch_data(url=self.opensky_url, params=params)
+            self.__aeroplanes = self._fetch_data(url=self.__opensky_url, params=params)
 
-            return self.aeroplanes
+            return self.__aeroplanes
 
         except Exception as e:
             print(f"Ошибка при получении данных о самолетах: {e}")
             return None
-
-
-
-

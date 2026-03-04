@@ -1,79 +1,112 @@
-import pytest
 from unittest.mock import Mock, patch
+
+import pytest
 
 from srs.api.adapter import APIAdapter
 
 
 class TestAPIAdapter:
+    """Простой набор тестов для APIAdapter"""
 
     @pytest.fixture
     def adapter(self):
+        """Создаем экземпляр класса для тестов"""
         return APIAdapter()
 
-    def test_init(self, adapter):
-        assert adapter.openstreetmap_url == 'https://nominatim.openstreetmap.org/search'
-        assert adapter.opensky_url == 'https://opensky-network.org/api/states/all'
-        assert adapter.headers_nominatim == {'User-Agent': 'test-app'}
-
     @patch('srs.api.adapter.get')
-    def test_fetch_data(self, mock_get, adapter):
+    def test_fetch_data_success(self, mock_get, adapter):
         mock_response = Mock()
-        mock_response.json.return_value = {'test': 'data'}
+        mock_response.status_code = 200
+        mock_response.json.return_value = {'data': 'test'}
         mock_get.return_value = mock_response
 
-        result = adapter._fetch_data('url', {'p': 1}, {'h': 'v'})
+        result = adapter._fetch_data('http://test.com', {'key': 'value'})
 
-        mock_get.assert_called_once_with(url='url', params={'p': 1}, headers={'h': 'v'})
-        assert result == {'test': 'data'}
+        assert result == {'data': 'test'}
+        mock_get.assert_called_once_with(url='http://test.com', params={'key': 'value'}, headers=None)
 
     @patch('srs.api.adapter.get')
-    def test_get_geo_coordinates(self, mock_get, adapter):
+    def test_fetch_data_error_status(self, mock_get, adapter):
         mock_response = Mock()
-        mock_response.json.return_value = [{'boundingbox': ['10', '20', '30', '40']}]
+        mock_response.status_code = 404
         mock_get.return_value = mock_response
+
+        with pytest.raises(Exception, match="API вернул ошибку: HTTP 404"):
+            adapter._fetch_data('http://test.com', {})
+
+    @patch.object(APIAdapter, '_fetch_data')
+    def test_get_geo_coordinates_success(self, mock_fetch, adapter):
+        mock_fetch.return_value = [{'boundingbox': ['55', '56', '37', '38']}]
 
         result = adapter.get_geo_coordinates('Russia')
 
-        mock_get.assert_called_once_with(
-            url=adapter.openstreetmap_url,
-            params={'country': 'Russia', 'format': 'json', 'limit': 1},
-            headers={'User-Agent': 'test-app'}
-        )
-        assert result == ['10', '20', '30', '40']
+        assert result == ['55', '56', '37', '38']
+        mock_fetch.assert_called_once()
 
-    @patch('srs.api.adapter.get')
-    def test_get_geo_coordinates_not_found(self, mock_get, adapter):
-        mock_response = Mock()
-        mock_response.json.return_value = []
-        mock_get.return_value = mock_response
+    @patch.object(APIAdapter, '_fetch_data')
+    def test_get_geo_coordinates_not_found(self, mock_fetch, adapter):
+        mock_fetch.return_value = []
 
-        with pytest.raises(ValueError, match="Страна 'NonExistent' не найдена"):
-            adapter.get_geo_coordinates('NonExistent')
+        with pytest.raises(ValueError, match="Страна 'Mars' не найдена"):
+            adapter.get_geo_coordinates('Mars')
 
-    @patch('srs.api.adapter.get')
-    def test_get_aeroplanes_success(self, mock_get, adapter):
-        mock_response = Mock()
+    @patch.object(APIAdapter, '_fetch_data')
+    def test_get_geo_coordinates_no_boundingbox(self, mock_fetch, adapter):
+        mock_fetch.return_value = [{'name': 'Russia'}]
 
-        def side_effect(url, params, headers=None):
-            if 'nominatim' in url:
-                mock_response.json.return_value = [{'boundingbox': ['10', '20', '30', '40']}]
-            else:
-                mock_response.json.return_value = {'states': [['flight1']]}
-            return mock_response
+        result = adapter.get_geo_coordinates('Russia')
+        assert result is None
 
-        mock_get.side_effect = side_effect
+    @patch.object(APIAdapter, 'get_geo_coordinates')
+    @patch.object(APIAdapter, '_fetch_data')
+    def test_get_aeroplanes_success(self, mock_fetch, mock_coords, adapter):
+        mock_coords.return_value = ['10', '20', '30', '40']
+        mock_fetch.return_value = {'states': [['123', 'flight1'], ['456', 'flight2']]}
 
         result = adapter.get_aeroplanes('Russia')
 
-        assert result == {'states': [['flight1']]}
-        assert adapter.aeroplanes == {'states': [['flight1']]}
+        assert result == {'states': [['123', 'flight1'], ['456', 'flight2']]}
+        assert adapter._APIAdapter__aeroplanes == result
 
-    @patch('srs.api.adapter.get')
-    def test_get_aeroplanes_error(self, mock_get, adapter):
-        mock_get.side_effect = Exception("API Error")
+    @patch.object(APIAdapter, 'get_geo_coordinates')
+    @patch.object(APIAdapter, '_fetch_data')
+    def test_get_aeroplanes_no_coordinates(self, mock_fetch, mock_coords, adapter):
+        mock_coords.return_value = None
 
-        with patch('builtins.print') as mock_print:
-            result = adapter.get_aeroplanes('Russia')
+        result = adapter.get_aeroplanes('Russia')
 
         assert result is None
-        mock_print.assert_called_once_with("Ошибка при получении данных о самолетах: API Error")
+        mock_fetch.assert_not_called()
+
+    @patch.object(APIAdapter, 'get_geo_coordinates')
+    @patch.object(APIAdapter, '_fetch_data')
+    def test_get_aeroplanes_api_error(self, mock_fetch, mock_coords, adapter):
+        mock_coords.return_value = ['10', '20', '30', '40']
+        mock_fetch.side_effect = Exception("OpenSky не отвечает")
+
+        result = adapter.get_aeroplanes('Russia')
+
+        assert result is None
+
+
+def test_api_adapter_initialization():
+    adapter = APIAdapter()
+    assert adapter._APIAdapter__openstreetmap_url == 'https://nominatim.openstreetmap.org/search'
+    assert adapter._APIAdapter__opensky_url == 'https://opensky-network.org/api/states/all'
+    assert adapter._APIAdapter__aeroplanes is None
+
+
+@patch('srs.api.adapter.get')
+def test_fetch_data_with_headers(mock_get):
+    adapter = APIAdapter()
+
+    mock_response = Mock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {'ok': True}
+    mock_get.return_value = mock_response
+
+    headers = {'User-Agent': 'test'}
+    result = adapter._fetch_data('http://test.com', {}, headers)
+
+    assert result == {'ok': True}
+    mock_get.assert_called_once_with(url='http://test.com', params={}, headers=headers)

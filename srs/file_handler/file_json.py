@@ -9,14 +9,14 @@ class JSONFileHandler(FileInterface):
     """Реализация FileInterface для работы с JSON файлами"""
 
     def __init__(self, filename: str = "aeroplanes.json"):
-        self.filename = filename
+        self.__filename = filename
 
     def _load_data(self) -> List[Dict]:
         """Загрузка данных из файла"""
-        if not os.path.exists(self.filename):
+        if not os.path.exists(self.__filename):
             return []
         try:
-            with open(self.filename, 'r', encoding='utf-8') as f:
+            with open(self.__filename, 'r', encoding='utf-8') as f:
                 return json.load(f)
         except:
             return []
@@ -24,7 +24,7 @@ class JSONFileHandler(FileInterface):
     def _save_data(self, data: List[Dict]) -> bool:
         """Сохранение данных в файл"""
         try:
-            with open(self.filename, 'w', encoding='utf-8') as f:
+            with open(self.__filename, 'w', encoding='utf-8') as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
             return True
         except:

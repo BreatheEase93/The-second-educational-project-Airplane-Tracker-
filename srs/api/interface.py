@@ -16,6 +16,8 @@ class AbstractAPIAdapter(ABC):
         pass
 
     @abstractmethod
-    def _fetch_data(self, url: str, params: Dict[str, Any], headers: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    def _fetch_data(
+        self, url: str, params: Dict[str, Any], headers: Optional[Dict[str, str]] = None
+    ) -> Dict[str, Any]:
         """Базовый метод для получения данных от API"""
         pass
